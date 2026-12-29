@@ -19,12 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify redirect files
+      - name: Verify canonical homepage and discovery files
         run: |
           test -f redirect-site/index.html
           test -f redirect-site/404.html
-          grep -Fq "https://zjugxz.github.io/xiuzhen-guo-homepage/" redirect-site/index.html
-          grep -Fq "https://zjugxz.github.io/xiuzhen-guo-homepage/" redirect-site/404.html
+          grep -Fq 'rel="canonical" href="https://zjugxz.github.io/"' redirect-site/index.html
+          grep -Fq 'https://zjugxz.github.io/sitemap.xml' redirect-site/robots.txt
+          grep -Fq '<loc>https://zjugxz.github.io/</loc>' redirect-site/sitemap.xml
+          if grep -Eiq 'noindex|location.replace' redirect-site/index.html; then exit 1; fi
 
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
